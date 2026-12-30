@@ -1,0 +1,44 @@
+# ==============================================================================
+# DiscordLink - Bidirectional Synchronization Configuration (sync.yml)
+# ==============================================================================
+
+enabled: true
+
+# Periodic synchronization interval in seconds (set to 0 to disable).
+periodic-interval-seconds: 300
+
+# Restore configured Discord roles when a linked Discord user rejoins the server.
+restore-roles-on-rejoin: true
+
+# Minecraft rank -> Discord role synchronization.
+# Checked via permission nodes: e.g., "group.vip" (supported by LuckPerms and
+# standard permission plugins without requiring any hard dependency).
+minecraft-to-discord:
+  enabled: true
+  mappings:
+    vip:
+      permission: "group.vip"
+      discord-roles:
+        - "000000000000000000"
+    mvp:
+      permission: "group.mvp"
+      discord-roles:
+        - "000000000000000000"
+
+# Discord role -> Minecraft console command synchronization.
+# Placeholders available in commands: {player}, {uuid}, {discord_id}, {role_id}
+discord-to-minecraft:
+  enabled: true
+  mappings:
+    booster:
+      discord-role-id: "000000000000000000"
+      add-commands:
+        - "lp user {player} parent add booster"
+      remove-commands:
+        - "lp user {player} parent remove booster"
+    vip:
+      discord-role-id: "000000000000000000"
+      add-commands:
+        - "lp user {player} parent add vip"
+      remove-commands:
+        - "lp user {player} parent remove vip"

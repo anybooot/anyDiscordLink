@@ -1,0 +1,135 @@
+# ==============================================================================
+# DiscordLink - Main Configuration (config.yml)
+# ==============================================================================
+
+# Server display name used in Discord embed footers or normal message suffixes.
+server-name: "My Minecraft Server"
+
+# Enable verbose debug logging in the server console.
+debug: false
+
+# Account linking settings
+linking:
+  # Length of generated linking codes (alphanumeric, uppercase).
+  code-length: 6
+  # Alphabet used when generating linking codes (avoids ambiguous chars by default).
+  code-alphabet: "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+  # How long a generated code remains valid (in minutes).
+  code-expiry-minutes: 15
+  # Cooldown per Discord user before they can generate a new code (in minutes).
+  # If a user clicks again while their code is valid, they receive the same code.
+  # If their code expires, they wait the remaining time (e.g., 20 - 15 = 5 minutes).
+  code-cooldown-minutes: 20
+
+# Offline-mode security check settings
+offline-mode:
+  # Warn in the console if online-mode=false and no supported auth plugin is found.
+  # This warning is NEVER shown when online-mode=true.
+  # Linking is NEVER disabled because of a missing authentication plugin.
+  warn-if-no-auth-plugin: true
+  # Known authentication plugin names to detect.
+  known-auth-plugins:
+    - "AuthMe"
+    - "nLogin"
+    - "LoginSecurity"
+    - "FastLogin"
+    - "JPremium"
+    - "OpenLogin"
+    - "LibreLogin"
+
+# Database configuration
+database:
+  # Supported types: sqlite, mysql, mariadb
+  type: sqlite
+
+  # SQLite file name (stored inside plugins/DiscordLink/)
+  sqlite-file: "discordlink.db"
+
+  # MySQL / MariaDB settings (ignored when type is sqlite)
+  host: "127.0.0.1"
+  port: 3306
+  database: "discordlink"
+  username: "root"
+  password: ""
+  use-ssl: false
+
+  # HikariCP connection pool settings
+  pool:
+    maximum-pool-size: 10
+    minimum-idle: 2
+    connection-timeout-ms: 10000
+    idle-timeout-ms: 600000
+    max-lifetime-ms: 1800000
+
+# ==============================================================================
+# Discord Webhook Logging System
+# ==============================================================================
+# Optional. If url is empty, webhook logging is silently disabled and the plugin
+# continues working normally. Never include bot tokens or passwords in logs.
+logs:
+  enabled: false
+  # Discord webhook URL (e.g., https://discord.com/api/webhooks/ID/TOKEN)
+  # You can also provide this via the DISCORDLINK_WEBHOOK_URL environment variable.
+  url: ""
+  # Show ISO-8601 timestamp on embeds
+  include-timestamp: true
+  # Embed footer format ({server_name} is automatically replaced)
+  footer: "{server_name} • DiscordLink Logs"
+  # Individual event toggles and embed formatting
+  events:
+    link-success:
+      enabled: true
+      color: "#57F287"
+      title: "Account Linked"
+      description: "**{player}** (`{uuid}`) linked with **{discord_tag}** (`{discord_id}`)."
+    unlink-success:
+      enabled: true
+      color: "#FEE75C"
+      title: "Account Unlinked"
+      description: "**{player}** (`{uuid}`) unlinked from their Discord account."
+    admin-link-success:
+      enabled: true
+      color: "#57F287"
+      title: "Admin Link"
+      description: "Admin **{admin_tag}** (`{admin_id}`) linked **{player}** (`{uuid}`) to **{discord_tag}** (`{discord_id}`)."
+    admin-unlink-success:
+      enabled: true
+      color: "#ED4245"
+      title: "Admin Unlink"
+      description: "Admin **{admin_tag}** (`{admin_id}`) unlinked **{player}** (`{uuid}`) from **{discord_tag}** (`{discord_id}`)."
+    link-failed:
+      enabled: true
+      color: "#ED4245"
+      title: "Link Attempt Failed"
+      description: "**{player}** (`{uuid}`) failed to link. Reason: {reason}"
+    already-linked:
+      enabled: true
+      color: "#E67E22"
+      title: "Already Linked Attempt"
+      description: "Attempt to link an already-linked account. Player: **{player}** (`{uuid}`), Discord: **{discord_tag}** (`{discord_id}`). Reason: {reason}"
+    code-invalid-or-expired:
+      enabled: true
+      color: "#E67E22"
+      title: "Invalid or Expired Code"
+      description: "**{player}** (`{uuid}`) tried an invalid/expired/used code. Reason: {reason}"
+    code-generated:
+      enabled: true
+      color: "#5865F2"
+      title: "Linking Code Generated"
+      description: "**{discord_tag}** (`{discord_id}`) generated a new linking code."
+    role-sync:
+      enabled: true
+      color: "#3498DB"
+      title: "Role Synchronization"
+      description: "Updated role `{role_id}` ({action}) for **{discord_tag}** (`{discord_id}`)."
+    bot-status:
+      enabled: true
+      color: "#9B59B6"
+      title: "Discord Bot Status"
+      description: "Bot status changed: **{status}**."
+    error:
+      enabled: true
+      color: "#ED4245"
+      title: "Plugin / Database Error"
+      description: "Error occurred: {reason}"
+

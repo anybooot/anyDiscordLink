@@ -1,0 +1,37 @@
+name: anyDiscordLink
+version: '${project.version}'
+main: com.discordlink.DiscordLinkPlugin
+api-version: '1.20'
+author: anyDiscordLink
+description: Complete Minecraft-to-Discord account linking and bidirectional rank/role synchronization plugin.
+softdepend:
+  - AuthMe
+  - nLogin
+  - LoginSecurity
+  - FastLogin
+  - LuckPerms
+
+commands:
+  link:
+    description: Link your Minecraft account with your Discord account using a code.
+    usage: /link [code]
+    permission: discordlink.link
+  unlink:
+    description: Unlink your Minecraft account from your Discord account.
+    usage: /unlink
+    permission: discordlink.unlink
+  discordlink:
+    description: Administrative command for DiscordLink.
+    usage: /discordlink reload
+    permission: discordlink.admin
+
+permissions:
+  discordlink.link:
+    description: Allows linking a Minecraft account with Discord.
+    default: true
+  discordlink.unlink:
+    description: Allows unlinking a Minecraft account from Discord.
+    default: true
+  discordlink.admin:
+    description: Allows reloading and managing DiscordLink.
+    default: op

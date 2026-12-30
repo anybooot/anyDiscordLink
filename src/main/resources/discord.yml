@@ -1,0 +1,62 @@
+# ==============================================================================
+# DiscordLink - Discord Bot & Persistent Panel Configuration (discord.yml)
+# ==============================================================================
+
+# Bot token from the Discord Developer Portal.
+# You can also provide this via the DISCORDLINK_BOT_TOKEN environment variable,
+# which takes priority over this value for improved security.
+bot-token: "PUT_YOUR_BOT_TOKEN_HERE"
+
+# Guild (Discord Server) ID where slash commands and role sync operate.
+guild-id: "000000000000000000"
+
+# Discord role ID required to execute administrative Discord commands:
+# /alink, /aunlink, and /are-you-linked
+admin-role-id: "000000000000000000"
+
+# Bot presence / activity shown in Discord
+activity:
+  # Types: PLAYING, WATCHING, LISTENING, COMPETING, CUSTOM
+  type: "PLAYING"
+  text: "Minecraft | /link"
+
+# Persistent linking message & button configuration
+panel:
+  # Whether to automatically send/ensure the persistent linking message on startup.
+  enabled: true
+  # Channel ID where the persistent linking message will be posted.
+  channel-id: "000000000000000000"
+  # Set to true to send a rich embed; false to send a normal text message.
+  use-embed: true
+
+  # Normal message content (used when use-embed is false).
+  # Supports {server_name} placeholder.
+  content: "**Link your Minecraft account!**\nClick the button below to generate a unique linking code.\n\n— {server_name}"
+
+  # Embed settings (used when use-embed is true).
+  embed:
+    title: "Account Linking"
+    description: |
+      Link your **Discord** account with your **Minecraft** account to unlock synchronized roles and rewards!
+
+      **How to link:**
+      1. Click the button below to generate your unique code.
+      2. Join the Minecraft server and run `/link <code>`.
+      3. Your accounts will be linked instantly.
+
+      *Codes expire after 15 minutes and can only be used once.*
+    # Hex color code (e.g., #5865F2)
+    color: "#5865F2"
+    # Footer text. {server_name} is automatically replaced.
+    footer: "{server_name} • Account Linking"
+    # Optional image / thumbnail URLs (leave empty to omit)
+    image-url: ""
+    thumbnail-url: ""
+
+  # Persistent button settings
+  button:
+    text: "Link Account"
+    # Styles: PRIMARY, SECONDARY, SUCCESS, DANGER
+    style: "PRIMARY"
+    # Optional emoji: Unicode (e.g. "🔗") or custom Discord emoji (e.g. "<:link:123456789012345678>")
+    emoji: "🔗"

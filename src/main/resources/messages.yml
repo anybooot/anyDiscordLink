@@ -1,0 +1,43 @@
+# ==============================================================================
+# DiscordLink - Messages Configuration (messages.yml)
+# ==============================================================================
+# Color codes using '&' are supported for Minecraft messages.
+# Placeholders: {code}, {expires_in}, {cooldown}, {player}, {uuid},
+#               {discord_id}, {discord_tag}, {server_name}, {linked_at}
+
+minecraft:
+  prefix: "&8[&bDiscordLink&8] &r"
+  no-permission: "&cYou do not have permission to execute this command."
+  players-only: "&cOnly players can execute this command."
+  reload-success: "&aConfiguration and language files reloaded successfully."
+
+  link-usage: "&eUsage: &f/link <code> &7(Click the button on Discord to get your code.)"
+  link-success: "&aSuccessfully linked your Minecraft account with Discord! &7(ID: &f{discord_id}&7)"
+  link-invalid-code: "&cThat linking code is invalid or has already been used."
+  link-expired-code: "&cThat linking code has expired. Please wait &e{cooldown}&c before generating a new one."
+  link-already-linked-mc: "&cYour Minecraft account is already linked to a Discord account. Use &f/unlink&c first."
+  link-already-linked-discord: "&cThat Discord account is already linked to another Minecraft account."
+  link-error: "&cAn unexpected error occurred while linking your account. Please try again later."
+
+  unlink-success: "&aYour Minecraft account has been unlinked from Discord."
+  unlink-not-linked: "&eYour Minecraft account is not currently linked to any Discord account."
+  unlink-error: "&cAn unexpected error occurred while unlinking your account. Please try again later."
+
+discord:
+  code-generated: "Your linking code is: **`{code}`**\nUse `/link {code}` in Minecraft.\nThis code expires in **{expires_in}** and can only be used once."
+  code-still-valid: "You already have an active linking code: **`{code}`**\nUse `/link {code}` in Minecraft.\nThis code expires in **{expires_in}**."
+  code-cooldown: "Your previous code has expired. Please wait **{cooldown}** before generating a new code."
+  already-linked: "Your Discord account is already linked to Minecraft player **{player}** (`{uuid}`)."
+  generic-error: "An unexpected error occurred. Please try again later."
+  no-permission: "You do not have the required Discord role to use this command."
+  guild-only: "This command can only be used inside the Discord server."
+
+  are-you-linked-yes: "User **{discord_tag}** (`{discord_id}`) **is linked** to Minecraft player **{player}** (`{uuid}`)."
+  are-you-linked-no: "User **{discord_tag}** (`{discord_id}`) is **not linked** to any Minecraft account."
+
+  alink-success: "Successfully linked **{discord_tag}** (`{discord_id}`) to Minecraft player **{player}** (`{uuid}`)."
+  alink-already-linked: "Cannot link: either **{discord_tag}** or **{player}** is already linked."
+  alink-player-not-found: "Could not find a Minecraft player with the name **{player}** (they must have joined the server at least once)."
+
+  aunlink-success: "Successfully unlinked **{discord_tag}** (`{discord_id}`) and Minecraft player **{player}** (`{uuid}`)."
+  aunlink-not-linked: "No matching link was found for **{discord_tag}** (`{discord_id}`) and **{player}**."

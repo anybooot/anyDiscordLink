@@ -1,0 +1,24 @@
+# ==============================================================================
+# DiscordLink - Discord Slash Commands Configuration (commands.yml)
+# ==============================================================================
+
+# Enable or disable each Discord slash command and customize its description.
+are-you-linked:
+  enabled: true
+  name: "are-you-linked"
+  description: "Check whether a Discord user is linked to a Minecraft account."
+  user-option-description: "The Discord user to check."
+
+alink:
+  enabled: true
+  name: "alink"
+  description: "Force-link a Discord user to a Minecraft player."
+  user-option-description: "The Discord user to link."
+  player-option-description: "The Minecraft username to link."
+
+aunlink:
+  enabled: true
+  name: "aunlink"
+  description: "Force-unlink a Discord user and a Minecraft player."
+  user-option-description: "The Discord user to unlink."
+  player-option-description: "The Minecraft username to unlink."
