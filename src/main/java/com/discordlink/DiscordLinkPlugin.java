@@ -70,7 +70,7 @@ public final class DiscordLinkPlugin extends JavaPlugin {
         // Register Minecraft commands
         Objects.requireNonNull(getCommand("link")).setExecutor(new LinkCommand(this, configManager, linkService, syncService, webhookLogger));
         Objects.requireNonNull(getCommand("unlink")).setExecutor(new UnlinkCommand(this, configManager, linkService, webhookLogger));
-        Objects.requireNonNull(getCommand("discordlink")).setExecutor(new AdminCommand(this, configManager));
+        Objects.requireNonNull(getCommand("discordlink")).setExecutor(new AdminCommand(this, configManager, discordBotManager, webhookLogger));
 
         // Register Minecraft events
         getServer().getPluginManager().registerEvents(new PlayerListener(linkService, syncService), this);

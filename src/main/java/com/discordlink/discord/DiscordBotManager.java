@@ -6,10 +6,14 @@ import com.discordlink.config.DiscordSettings;
 import com.discordlink.service.WebhookLogger;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
+import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Member;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.events.session.ReadyEvent;
 import net.dv8tion.jda.api.events.session.SessionDisconnectEvent;
+import net.dv8tion.jda.api.exceptions.ErrorResponseException;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.CommandData;
@@ -20,10 +24,14 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public final class DiscordBotManager {
+
+    public record BotTestResult(boolean success, Integer discordErrorCode, String message) {
+    }
 
     private final ConfigManager configManager;
     private final WebhookLogger webhookLogger;
@@ -128,13 +136,71 @@ public final class DiscordBotManager {
     }
 
     public void refreshPanelAndCommands() {
-        if (jda != null && jda.getStatus() == JDA.Status.CONNECTED) {
+        if (jda == null) {
+            start();
+            return;
+        }
+        if (jda.getStatus() == JDA.Status.CONNECTED) {
             jda.getPresence().setActivity(buildActivity(configManager.getDiscordSettings()));
             registerSlashCommands(jda);
             if (panelManager != null) {
                 panelManager.ensurePanelMessage(jda);
             }
         }
+    }
+
+    public CompletableFuture<BotTestResult> sendTestMessage(String message) {
+        if (jda == null) {
+            return CompletableFuture.completedFuture(new BotTestResult(false, null, "Discord bot is not initialized (check bot-token in discord.yml)."));
+        }
+        if (jda.getStatus() != JDA.Status.CONNECTED) {
+            return CompletableFuture.completedFuture(new BotTestResult(false, null, "Discord bot is not connected (current status: " + jda.getStatus() + ")."));
+        }
+
+        DiscordSettings settings = configManager.getDiscordSettings();
+        String channelId = settings.panelChannelId();
+        if (ConfigManager.isPlaceholderId(channelId)) {
+            return CompletableFuture.completedFuture(new BotTestResult(false, null, "panel.channel-id is not configured in discord.yml."));
+        }
+
+        String guildId = settings.guildId();
+        TextChannel channel;
+        if (!ConfigManager.isPlaceholderId(guildId)) {
+            Guild guild = jda.getGuildById(guildId);
+            if (guild == null) {
+                return CompletableFuture.completedFuture(new BotTestResult(false, null, "Configured guild-id " + guildId + " was not found or bot is not in that server."));
+            }
+            channel = guild.getTextChannelById(channelId);
+            if (channel == null) {
+                return CompletableFuture.completedFuture(new BotTestResult(false, null, "Channel ID " + channelId + " was not found in guild '" + guild.getName() + "'."));
+            }
+        } else {
+            channel = jda.getTextChannelById(channelId);
+            if (channel == null) {
+                return CompletableFuture.completedFuture(new BotTestResult(false, null, "Channel ID " + channelId + " was not found."));
+            }
+        }
+
+        Member selfMember = channel.getGuild().getSelfMember();
+        if (!selfMember.hasPermission(channel, Permission.VIEW_CHANNEL)) {
+            return CompletableFuture.completedFuture(new BotTestResult(false, 50001, "Missing VIEW_CHANNEL permission in #" + channel.getName() + "."));
+        }
+        if (!selfMember.hasPermission(channel, Permission.MESSAGE_SEND)) {
+            return CompletableFuture.completedFuture(new BotTestResult(false, 50013, "Missing MESSAGE_SEND permission in #" + channel.getName() + "."));
+        }
+
+        CompletableFuture<BotTestResult> future = new CompletableFuture<>();
+        channel.sendMessage(message).queue(
+                msg -> future.complete(new BotTestResult(true, null, "Sent message ID " + msg.getId() + " to #" + channel.getName() + ".")),
+                err -> {
+                    if (err instanceof ErrorResponseException ere) {
+                        future.complete(new BotTestResult(false, ere.getErrorCode(), ere.getMeaning()));
+                    } else {
+                        future.complete(new BotTestResult(false, null, err.getMessage() != null ? err.getMessage() : err.getClass().getSimpleName()));
+                    }
+                }
+        );
+        return future;
     }
 
     public Guild getConfiguredGuild() {

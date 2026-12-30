@@ -22,7 +22,7 @@ commands:
     permission: discordlink.unlink
   discordlink:
     description: Administrative command for DiscordLink.
-    usage: /discordlink reload
+    usage: /discordlink <reload|test>
     permission: discordlink.admin
 
 permissions:
